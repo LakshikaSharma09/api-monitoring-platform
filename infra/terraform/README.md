@@ -10,4 +10,4 @@ terraform plan -var="kubeconfig_path=$HOME/.kube/config"
 terraform apply -var="kubeconfig_path=$HOME/.kube/config"
 ```
 
-Use real secret management for production environments. The default values are demo credentials for local portfolio deployment only.
+Defaults are demo credentials. Use real secrets in production.

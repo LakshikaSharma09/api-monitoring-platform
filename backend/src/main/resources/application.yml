@@ -22,7 +22,7 @@ spring:
     redis:
       repositories:
         enabled: false
-      url: ${REDIS_URL:}
+      url: ${REDIS_URL:#{null}}
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       username: ${REDIS_USERNAME:}

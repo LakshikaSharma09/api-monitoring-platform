@@ -11,11 +11,10 @@ const features = [
 ]
 
 const benefits = [
-  'Live frontend connected to a deployed Render backend',
-  'JWT-secured multi-tenant architecture',
+  'JWT auth with project-scoped monitors',
   'Redis Streams queue for async health checks',
-  'Spring Boot 3 + Java 21 Virtual Threads',
-  'Full Swagger / OpenAPI docs at /swagger-ui.html',
+  'Spring Boot 3 + Java 21 virtual threads',
+  'Swagger docs at /swagger-ui.html',
 ]
 
 export default function Landing() {
@@ -69,17 +68,9 @@ export default function Landing() {
             <span className="ml-3 text-xs text-slate-400 font-mono">terminal</span>
           </div>
           <pre className="text-sm font-mono text-slate-300 px-6 py-5 leading-relaxed">
-{`$ git clone https://github.com/you/pulseops-api-monitoring-paas
-$ cd pulseops-api-monitoring-paas
-$ docker compose up --build
-
-✓ Production backend live on Render
-✓ Frontend connected via VITE_API_BASE_URL
-✓ PostgreSQL ready on :5432
-✓ Redis ready on :6379
-✓ Backend ready on :8080
-✓ Frontend ready on :5173
-✓ Swagger UI available at /swagger-ui.html`}
+{`$ git clone https://github.com/lakshikasharma09/api-monitoring-platform
+$ cd api-monitoring-platform
+$ docker compose up --build`}
           </pre>
         </div>
       </section>

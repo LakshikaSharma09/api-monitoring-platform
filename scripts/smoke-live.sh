@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BACKEND_URL="${BACKEND_URL:-https://pulseops-backend-mee4.onrender.com}"
-FRONTEND_URL="${FRONTEND_URL:-https://pulseops-frontend.onrender.com}"
+BACKEND_URL="${BACKEND_URL:?set BACKEND_URL}"
+FRONTEND_URL="${FRONTEND_URL:?set FRONTEND_URL}"
 API_BASE_URL="${API_BASE_URL:-${BACKEND_URL}/api/v1}"
 
 echo "Checking frontend at ${FRONTEND_URL}"

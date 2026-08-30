@@ -31,6 +31,9 @@ public class PulseOpsApplication {
         if (uri.getQuery() != null && !uri.getQuery().isBlank()) {
             jdbcUrl += "?" + uri.getQuery();
         }
+        if (requiresSsl(uri) && (uri.getQuery() == null || !uri.getQuery().contains("sslmode"))) {
+            jdbcUrl += (jdbcUrl.contains("?") ? "&" : "?") + "sslmode=require";
+        }
 
         System.setProperty("spring.datasource.url", jdbcUrl);
         if (userInfo.length > 0) {
@@ -39,6 +42,11 @@ public class PulseOpsApplication {
         if (userInfo.length > 1) {
             System.setProperty("spring.datasource.password", decode(userInfo[1]));
         }
+    }
+
+    private static boolean requiresSsl(URI uri) {
+        String host = uri.getHost();
+        return host != null && !host.equals("localhost") && !host.equals("postgres");
     }
 
     private static String decode(String value) {
