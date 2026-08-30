@@ -27,13 +27,6 @@ public class PulseOpsApplication {
         URI uri = URI.create(databaseUrl);
         String host = uri.getHost();
         String[] userInfo = uri.getUserInfo() == null ? new String[0] : uri.getUserInfo().split(":", 2);
-        if (host != null && host.startsWith("db.") && host.endsWith(".supabase.co")) {
-            String ref = host.substring(3, host.length() - ".supabase.co".length());
-            host = "aws-0-ap-south-1.pooler.supabase.com";
-            if (userInfo.length > 0 && "postgres".equals(userInfo[0])) {
-                userInfo[0] = "postgres." + ref;
-            }
-        }
         int port = uri.getPort() == -1 ? 5432 : uri.getPort();
         String jdbcUrl = "jdbc:postgresql://" + host + ":" + port + uri.getPath();
 
