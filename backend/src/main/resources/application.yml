@@ -22,7 +22,6 @@ spring:
     redis:
       repositories:
         enabled: false
-      url: ${REDIS_URL:#{null}}
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       username: ${REDIS_USERNAME:}
@@ -46,6 +45,9 @@ management:
       probes:
         enabled: true
       show-details: when_authorized
+  health:
+    redis:
+      enabled: ${MANAGEMENT_HEALTH_REDIS_ENABLED:true}
   metrics:
     tags:
       application: ${spring.application.name}

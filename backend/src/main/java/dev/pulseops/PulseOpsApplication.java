@@ -24,15 +24,29 @@ public class PulseOpsApplication {
         }
 
         URI uri = URI.create(databaseUrl);
+        String host = uri.getHost();
         String[] userInfo = uri.getUserInfo() == null ? new String[0] : uri.getUserInfo().split(":", 2);
+        if (host != null && host.startsWith("db.") && host.endsWith(".supabase.co")) {
+            String ref = host.substring(3, host.length() - ".supabase.co".length());
+            host = "aws-0-ap-south-1.pooler.supabase.com";
+            if (userInfo.length > 0 && "postgres".equals(userInfo[0])) {
+                userInfo[0] = "postgres." + ref;
+            }
+        }
         int port = uri.getPort() == -1 ? 5432 : uri.getPort();
-        String jdbcUrl = "jdbc:postgresql://" + uri.getHost() + ":" + port + uri.getPath();
+        String jdbcUrl = "jdbc:postgresql://" + host + ":" + port + uri.getPath();
 
         if (uri.getQuery() != null && !uri.getQuery().isBlank()) {
             jdbcUrl += "?" + uri.getQuery();
         }
         if (requiresSsl(uri) && (uri.getQuery() == null || !uri.getQuery().contains("sslmode"))) {
             jdbcUrl += (jdbcUrl.contains("?") ? "&" : "?") + "sslmode=require";
+        }
+
+        if (host != null && host.contains("supabase")) {
+            jdbcUrl += (jdbcUrl.contains("?") ? "&" : "?") + "currentSchema=pulseops";
+            System.setProperty("spring.jpa.properties.hibernate.default_schema", "pulseops");
+            System.setProperty("hibernate.hbm2ddl.create_namespaces", "true");
         }
 
         System.setProperty("spring.datasource.url", jdbcUrl);
@@ -61,8 +75,9 @@ public class PulseOpsApplication {
 
         URI uri = URI.create(redisUrl);
         if (uri.getHost() != null && uri.getHost().startsWith("red-") && !uri.getHost().contains(".")) {
-            System.setProperty("spring.data.redis.url", redisUrl.replaceFirst("^rediss://", "redis://"));
+            redisUrl = redisUrl.replaceFirst("^rediss://", "redis://");
             System.setProperty("spring.data.redis.ssl.enabled", "false");
         }
+        System.setProperty("spring.data.redis.url", redisUrl);
     }
 }
