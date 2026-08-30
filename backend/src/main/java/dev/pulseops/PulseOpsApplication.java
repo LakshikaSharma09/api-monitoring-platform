@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 @EnableScheduling
 public class PulseOpsApplication {
     public static void main(String[] args) {
+        System.setProperty("java.net.preferIPv4Stack", "true");
         configureRenderDatabaseUrl();
         configureRenderRedisUrl();
         SpringApplication.run(PulseOpsApplication.class, args);
@@ -43,18 +44,22 @@ public class PulseOpsApplication {
             jdbcUrl += (jdbcUrl.contains("?") ? "&" : "?") + "sslmode=require";
         }
 
+        String username = userInfo.length > 0 ? decode(userInfo[0]) : null;
+        String password = userInfo.length > 1 ? decode(userInfo[1]) : null;
+
         if (host != null && host.contains("supabase")) {
+            ensurePulseopsSchema(jdbcUrl, username, password);
             jdbcUrl += (jdbcUrl.contains("?") ? "&" : "?") + "currentSchema=pulseops";
             System.setProperty("spring.jpa.properties.hibernate.default_schema", "pulseops");
             System.setProperty("hibernate.hbm2ddl.create_namespaces", "true");
         }
 
         System.setProperty("spring.datasource.url", jdbcUrl);
-        if (userInfo.length > 0) {
-            System.setProperty("spring.datasource.username", decode(userInfo[0]));
+        if (username != null) {
+            System.setProperty("spring.datasource.username", username);
         }
-        if (userInfo.length > 1) {
-            System.setProperty("spring.datasource.password", decode(userInfo[1]));
+        if (password != null) {
+            System.setProperty("spring.datasource.password", password);
         }
     }
 
@@ -65,6 +70,19 @@ public class PulseOpsApplication {
 
     private static String decode(String value) {
         return URLDecoder.decode(value, StandardCharsets.UTF_8);
+    }
+
+    private static void ensurePulseopsSchema(String jdbcUrl, String username, String password) {
+        try {
+            Class.forName("org.postgresql.Driver");
+            try (var conn = java.sql.DriverManager.getConnection(jdbcUrl, username, password);
+                 var st = conn.createStatement()) {
+                st.execute("CREATE SCHEMA IF NOT EXISTS pulseops");
+            }
+        } catch (Exception e) {
+            System.err.println("Postgres startup check failed: " + e.getMessage());
+            throw new IllegalStateException("Postgres startup check failed", e);
+        }
     }
 
     private static void configureRenderRedisUrl() {
